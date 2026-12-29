@@ -7,6 +7,8 @@ public final class Main extends JavaPlugin {
 
   @Override
   public void onEnable() {
+    VoltCommand volt = new VoltCommand(new WeaponItems(this), getLogger());
+    getCommand("volt").setExecutor((sender, command, label, args) -> volt.run(sender));
     getLogger().info(EventLog.toJson(Instant.now(), "plugin_enabled", "server"));
   }
 
