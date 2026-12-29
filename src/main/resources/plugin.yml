@@ -1,0 +1,4 @@
+name: FpsGame
+version: '1.0-SNAPSHOT'
+main: io.github.akki_secure.Main
+api-version: '26.1.2'
