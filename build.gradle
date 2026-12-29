@@ -32,3 +32,9 @@ tasks.withType(JavaCompile).configureEach {
 test {
     useJUnitPlatform()
 }
+
+tasks.register('resourcePack', Zip) {
+    from 'resourcepack'
+    archiveFileName = 'volt-resourcepack.zip'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+}
