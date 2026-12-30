@@ -1,6 +1,7 @@
 package io.github.akki_secure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
@@ -44,6 +45,12 @@ class ResourcePackTest {
         assertTrue(Files.exists(ASSETS.resolve("fpsgame/textures/" + name + ".png")), name);
       }
     }
+  }
+
+  @Test
+  void 残弾が変わっても銃が揺れない() throws IOException {
+    JsonObject volt = read(ASSETS.resolve("minecraft/items/iron_hoe.json"));
+    assertFalse(volt.get("hand_animation_on_swap").getAsBoolean());
   }
 
   private JsonObject definition(ItemKind kind) throws IOException {

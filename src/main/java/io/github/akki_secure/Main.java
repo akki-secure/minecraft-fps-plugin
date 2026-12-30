@@ -5,10 +5,24 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class Main extends JavaPlugin {
 
+  private static final long DISPLAY_INTERVAL_TICKS = 10;
+
   @Override
   public void onEnable() {
-    VoltCommand volt = new VoltCommand(new WeaponItems(this), getLogger());
-    getCommand("volt").setExecutor((sender, command, label, args) -> volt.run(sender));
+    WeaponItems items = new WeaponItems(this);
+    AmmoDisplay display = new AmmoDisplay(items);
+    VoltCommand volt = new VoltCommand(items, getLogger());
+    getCommand("volt").setExecutor((sender, command, label, args) -> volt.run(sender, args));
+    getServer()
+        .getPluginManager()
+        .registerEvents(new ShootListener(items, display, getLogger()), this);
+    getServer()
+        .getScheduler()
+        .runTaskTimer(
+            this,
+            () -> getServer().getOnlinePlayers().forEach(display::show),
+            0,
+            DISPLAY_INTERVAL_TICKS);
     getLogger().info(EventLog.toJson(Instant.now(), "plugin_enabled", "server"));
   }
 
