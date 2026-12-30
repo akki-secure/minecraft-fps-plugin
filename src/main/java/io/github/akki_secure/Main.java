@@ -13,9 +13,11 @@ public final class Main extends JavaPlugin {
     AmmoDisplay display = new AmmoDisplay(items);
     VoltCommand volt = new VoltCommand(items, getLogger());
     getCommand("volt").setExecutor((sender, command, label, args) -> volt.run(sender, args));
+    ReloadListener reload = new ReloadListener(this, items, display, getLogger());
+    getServer().getPluginManager().registerEvents(reload, this);
     getServer()
         .getPluginManager()
-        .registerEvents(new ShootListener(items, display, getLogger()), this);
+        .registerEvents(new ShootListener(items, display, reload, getLogger()), this);
     getServer()
         .getScheduler()
         .runTaskTimer(

@@ -41,12 +41,20 @@ public final class WeaponItems {
   }
 
   public boolean isVolt(ItemStack item) {
+    return isKind(item, ItemKind.VOLT);
+  }
+
+  public boolean isMagazine(ItemStack item) {
+    return isKind(item, ItemKind.MAGAZINE);
+  }
+
+  private boolean isKind(ItemStack item, ItemKind expected) {
     if (item == null || !item.hasItemMeta()) {
       return false;
     }
     String kind =
         item.getItemMeta().getPersistentDataContainer().get(kindKey, PersistentDataType.STRING);
-    return ItemKind.VOLT.id().equals(kind);
+    return expected.id().equals(kind);
   }
 
   public Ammo readAmmo(ItemStack item) {

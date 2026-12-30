@@ -30,12 +30,15 @@ public final class ShootListener implements Listener {
 
   private final WeaponItems items;
   private final AmmoDisplay display;
+  private final ReloadListener reload;
   private final Logger logger;
   private final FireRate fireRate = new FireRate();
 
-  public ShootListener(WeaponItems items, AmmoDisplay display, Logger logger) {
+  public ShootListener(
+      WeaponItems items, AmmoDisplay display, ReloadListener reload, Logger logger) {
     this.items = items;
     this.display = display;
+    this.reload = reload;
     this.logger = logger;
   }
 
@@ -84,6 +87,9 @@ public final class ShootListener implements Listener {
   }
 
   private void shoot(Player player) {
+    if (reload.isReloading(player)) {
+      return;
+    }
     if (!fireRate.tryFire(player.getUniqueId(), System.nanoTime() / 1_000_000)) {
       return;
     }
