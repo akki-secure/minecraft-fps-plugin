@@ -31,14 +31,20 @@ public final class ShootListener implements Listener {
   private final WeaponItems items;
   private final AmmoDisplay display;
   private final ReloadListener reload;
+  private final Casings casings;
   private final Logger logger;
   private final FireRate fireRate = new FireRate();
 
   public ShootListener(
-      WeaponItems items, AmmoDisplay display, ReloadListener reload, Logger logger) {
+      WeaponItems items,
+      AmmoDisplay display,
+      ReloadListener reload,
+      Casings casings,
+      Logger logger) {
     this.items = items;
     this.display = display;
     this.reload = reload;
+    this.casings = casings;
     this.logger = logger;
   }
 
@@ -50,6 +56,7 @@ public final class ShootListener implements Listener {
       return;
     }
     if (action == Action.RIGHT_CLICK_BLOCK
+        && !event.getPlayer().isSneaking()
         && event.getClickedBlock().getState() instanceof Container) {
       return;
     }
@@ -104,6 +111,7 @@ public final class ShootListener implements Listener {
     player.getInventory().setItemInMainHand(volt);
     player.getWorld().playSound(eye, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.0f, 1.0f);
     display.show(player);
+    casings.eject(player);
     hit(player, eye);
   }
 

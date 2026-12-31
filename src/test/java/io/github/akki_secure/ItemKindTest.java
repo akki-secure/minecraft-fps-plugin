@@ -17,4 +17,10 @@ class ItemKindTest {
     assertEquals("ヴォルトの弾倉", ItemKind.MAGAZINE.displayName());
     assertEquals(3, ItemKind.MAGAZINE.giveAmount());
   }
+
+  @Test
+  void スコープは1個渡す() {
+    assertEquals("ヴォルトのスコープ", ItemKind.SCOPE.displayName());
+    assertEquals(1, ItemKind.SCOPE.giveAmount());
+  }
 }

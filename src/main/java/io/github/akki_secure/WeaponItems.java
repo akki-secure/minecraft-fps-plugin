@@ -13,10 +13,14 @@ public final class WeaponItems {
 
   private final NamespacedKey kindKey;
   private final NamespacedKey ammoKey;
+  private final NamespacedKey scopeKey;
+  private final NamespacedKey lightKey;
 
   public WeaponItems(Plugin plugin) {
     this.kindKey = new NamespacedKey(plugin, "kind");
     this.ammoKey = new NamespacedKey(plugin, "ammo");
+    this.scopeKey = new NamespacedKey(plugin, "scope");
+    this.lightKey = new NamespacedKey(plugin, "light");
   }
 
   public ItemStack create(ItemKind kind) {
@@ -46,6 +50,52 @@ public final class WeaponItems {
 
   public boolean isMagazine(ItemStack item) {
     return isKind(item, ItemKind.MAGAZINE);
+  }
+
+  public ItemKind partOf(ItemStack item) {
+    for (ItemKind part : List.of(ItemKind.SCOPE, ItemKind.LIGHT)) {
+      if (isKind(item, part)) {
+        return part;
+      }
+    }
+    return null;
+  }
+
+  public boolean isCasing(ItemStack item) {
+    return isKind(item, ItemKind.CASING);
+  }
+
+  public boolean hasScope(ItemStack item) {
+    return has(item, ItemKind.SCOPE);
+  }
+
+  public boolean hasLight(ItemStack item) {
+    return has(item, ItemKind.LIGHT);
+  }
+
+  public boolean has(ItemStack item, ItemKind part) {
+    return isVolt(item)
+        && item.getItemMeta()
+            .getPersistentDataContainer()
+            .getOrDefault(partKey(part), PersistentDataType.BOOLEAN, false);
+  }
+
+  public void setPart(ItemStack item, ItemKind part, boolean attached) {
+    ItemMeta meta = item.getItemMeta();
+    meta.getPersistentDataContainer().set(partKey(part), PersistentDataType.BOOLEAN, attached);
+    CustomModelDataComponent modelData = meta.getCustomModelDataComponent();
+    modelData.setFlags(
+        List.of(
+            meta.getPersistentDataContainer()
+                .getOrDefault(scopeKey, PersistentDataType.BOOLEAN, false),
+            meta.getPersistentDataContainer()
+                .getOrDefault(lightKey, PersistentDataType.BOOLEAN, false)));
+    meta.setCustomModelDataComponent(modelData);
+    item.setItemMeta(meta);
+  }
+
+  private NamespacedKey partKey(ItemKind part) {
+    return part == ItemKind.LIGHT ? lightKey : scopeKey;
   }
 
   private boolean isKind(ItemStack item, ItemKind expected) {
