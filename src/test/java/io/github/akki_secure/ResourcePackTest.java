@@ -4,12 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class ResourcePackTest {
@@ -21,10 +24,22 @@ class ResourcePackTest {
     for (ItemKind kind : ItemKind.values()) {
       JsonObject first = definition(kind).getAsJsonArray("cases").get(0).getAsJsonObject();
       assertEquals(kind.id(), first.get("when").getAsString());
-      assertEquals(
-          "fpsgame:item/" + kind.id(),
-          first.getAsJsonObject("model").get("model").getAsString());
+      assertTrue(references(first.get("model")).contains("fpsgame:item/" + kind.id()), kind.id());
     }
+  }
+
+  @Test
+  void ヴォルトは狙いと部品で見た目が変わる() throws IOException {
+    assertEquals(
+        Set.of(
+            "fpsgame:item/volt",
+            "fpsgame:item/volt_aim",
+            "fpsgame:item/volt_scoped",
+            "fpsgame:item/volt_lit",
+            "fpsgame:item/volt_lit_aim",
+            "fpsgame:item/volt_scoped_lit",
+            "fpsgame:item/volt_scoped_aim"),
+        references(definition(ItemKind.VOLT).getAsJsonArray("cases")));
   }
 
   @Test
@@ -39,12 +54,39 @@ class ResourcePackTest {
   @Test
   void モデルと画像のファイルがある() throws IOException {
     for (ItemKind kind : ItemKind.values()) {
-      JsonObject model = read(ASSETS.resolve("fpsgame/models/item/" + kind.id() + ".json"));
-      for (var texture : model.getAsJsonObject("textures").entrySet()) {
-        String name = texture.getValue().getAsString().replace("fpsgame:", "");
-        assertTrue(Files.exists(ASSETS.resolve("fpsgame/textures/" + name + ".png")), name);
+      for (String reference : references(definition(kind).getAsJsonArray("cases"))) {
+        assertModelComplete(reference);
       }
     }
+  }
+
+  private void assertModelComplete(String reference) throws IOException {
+    String file = reference.replace("fpsgame:", "") + ".json";
+    JsonObject model = read(ASSETS.resolve("fpsgame/models/" + file));
+    if (model.has("parent")) {
+      assertModelComplete(model.get("parent").getAsString());
+      return;
+    }
+    for (var texture : model.getAsJsonObject("textures").entrySet()) {
+      String name = texture.getValue().getAsString().replace("fpsgame:", "");
+      assertTrue(Files.exists(ASSETS.resolve("fpsgame/textures/" + name + ".png")), name);
+    }
+  }
+
+  private Set<String> references(JsonElement element) {
+    Set<String> found = new HashSet<>();
+    if (element.isJsonArray()) {
+      element.getAsJsonArray().forEach(child -> found.addAll(references(child)));
+    }
+    if (element.isJsonObject()) {
+      for (var entry : element.getAsJsonObject().entrySet()) {
+        if (entry.getKey().equals("model") && entry.getValue().isJsonPrimitive()) {
+          found.add(entry.getValue().getAsString());
+        }
+        found.addAll(references(entry.getValue()));
+      }
+    }
+    return found;
   }
 
   @Test

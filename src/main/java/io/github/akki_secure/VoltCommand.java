@@ -1,6 +1,7 @@
 package io.github.akki_secure;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.logging.Logger;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -37,19 +38,38 @@ public final class VoltCommand {
       spawnTarget(player);
       return true;
     }
+    if (args.length == 1 && args[0].equals("scope")) {
+      givePart(player, ItemKind.SCOPE, "scope_given");
+      return true;
+    }
+    if (args.length == 1 && args[0].equals("light")) {
+      givePart(player, ItemKind.LIGHT, "light_given");
+      return true;
+    }
     return false;
   }
 
   private void give(Player player) {
     boolean full = false;
-    for (ItemKind kind : ItemKind.values()) {
-      ItemStack item = items.create(kind);
-      full |= !player.getInventory().addItem(item).isEmpty();
+    for (ItemKind kind : List.of(ItemKind.VOLT, ItemKind.MAGAZINE)) {
+      full |= !add(player, kind);
     }
     if (full) {
       player.sendMessage("持ち物がいっぱいのため、一部を受け取れませんでした。");
     }
     logger.info(EventLog.toJson(Instant.now(), "volt_given", player.getName()));
+  }
+
+  private void givePart(Player player, ItemKind part, String event) {
+    if (!add(player, part)) {
+      player.sendMessage("持ち物がいっぱいのため、受け取れませんでした。");
+      return;
+    }
+    logger.info(EventLog.toJson(Instant.now(), event, player.getName()));
+  }
+
+  private boolean add(Player player, ItemKind kind) {
+    return player.getInventory().addItem(items.create(kind)).isEmpty();
   }
 
   private void spawnTarget(Player player) {
