@@ -13,7 +13,7 @@ public final class Main extends JavaPlugin {
   @Override
   public void onEnable() {
     WeaponItems items = new WeaponItems(this);
-    AmmoDisplay display = new AmmoDisplay(items);
+    Hud display = new Hud(items);
     VoltCommand volt = new VoltCommand(items, getLogger());
     getCommand("volt").setExecutor((sender, command, label, args) -> volt.run(sender, args));
     ReloadListener reload = new ReloadListener(this, items, display, getLogger());
@@ -42,6 +42,13 @@ public final class Main extends JavaPlugin {
         .getScheduler()
         .runTaskTimer(
             this, () -> getServer().getOnlinePlayers().forEach(flashlight::update), 0, 2);
+    PlayerHealth health = new PlayerHealth();
+    getServer().getPluginManager().registerEvents(health, this);
+    getServer().getOnlinePlayers().forEach(health::apply);
+    getServer().getPluginManager().registerEvents(new ZombieBar(this), this);
+    Downed downed = new Downed(this, getLogger());
+    getServer().getPluginManager().registerEvents(downed, this);
+    getServer().getWorlds().forEach(downed::apply);
     getLogger().info(EventLog.toJson(Instant.now(), "plugin_enabled", "server"));
   }
 

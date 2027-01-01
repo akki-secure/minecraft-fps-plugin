@@ -10,6 +10,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
@@ -23,11 +24,11 @@ public final class ReloadListener implements Listener {
 
   private final Plugin plugin;
   private final WeaponItems items;
-  private final AmmoDisplay display;
+  private final Hud display;
   private final Logger logger;
   private final Map<UUID, BukkitTask> reloads = new HashMap<>();
 
-  public ReloadListener(Plugin plugin, WeaponItems items, AmmoDisplay display, Logger logger) {
+  public ReloadListener(Plugin plugin, WeaponItems items, Hud display, Logger logger) {
     this.plugin = plugin;
     this.items = items;
     this.display = display;
@@ -61,6 +62,13 @@ public final class ReloadListener implements Listener {
   public void onItemHeld(PlayerItemHeldEvent event) {
     if (isReloading(event.getPlayer())) {
       cancel(event.getPlayer());
+    }
+  }
+
+  @EventHandler
+  public void onDeath(PlayerDeathEvent event) {
+    if (isReloading(event.getEntity())) {
+      cancel(event.getEntity());
     }
   }
 
