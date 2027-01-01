@@ -29,7 +29,7 @@ public final class ShootListener implements Listener {
   private static final double DAMAGE = 20;
 
   private final WeaponItems items;
-  private final AmmoDisplay display;
+  private final Hud display;
   private final ReloadListener reload;
   private final Casings casings;
   private final Logger logger;
@@ -37,7 +37,7 @@ public final class ShootListener implements Listener {
 
   public ShootListener(
       WeaponItems items,
-      AmmoDisplay display,
+      Hud display,
       ReloadListener reload,
       Casings casings,
       Logger logger) {
@@ -126,7 +126,7 @@ public final class ShootListener implements Listener {
                 FluidCollisionMode.NEVER,
                 true,
                 0.0,
-                this::isTarget);
+                entity -> isTarget(shooter, entity));
     if (result == null || !(result.getHitEntity() instanceof LivingEntity target)) {
       return;
     }
@@ -142,13 +142,14 @@ public final class ShootListener implements Listener {
             Instant.now(),
             "volt_hit",
             shooter.getName(),
-            target.getType().name(),
+            target instanceof Player ? target.getName() : target.getType().name(),
             target.getHealth()));
   }
 
-  private boolean isTarget(Entity entity) {
-    return entity instanceof LivingEntity
-        && !(entity instanceof Player)
-        && !(entity instanceof ArmorStand);
+  private boolean isTarget(Player shooter, Entity entity) {
+    if (entity instanceof Player player) {
+      return TargetRule.canHitPlayer(player.equals(shooter), player.getGameMode());
+    }
+    return entity instanceof LivingEntity && !(entity instanceof ArmorStand);
   }
 }

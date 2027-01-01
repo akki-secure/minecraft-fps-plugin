@@ -10,7 +10,9 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -87,6 +89,27 @@ class ResourcePackTest {
       }
     }
     return found;
+  }
+
+  @Test
+  void ハートの場所に出すバーの画像がそろっている() {
+    Path heart = ASSETS.resolve("minecraft/textures/gui/sprites/hud/heart");
+    List<String> names = new ArrayList<>();
+    for (String hardcore : List.of("", "_hardcore")) {
+      names.add("container" + hardcore);
+      names.add("container" + hardcore + "_blinking");
+    }
+    for (String state : List.of("", "poisoned_", "withered_", "frozen_", "absorbing_")) {
+      for (String hardcore : List.of("", "hardcore_")) {
+        for (String name : List.of("full", "half")) {
+          names.add(state + hardcore + name);
+          names.add(state + hardcore + name + "_blinking");
+        }
+      }
+    }
+    for (String name : names) {
+      assertTrue(Files.exists(heart.resolve(name + ".png")), name);
+    }
   }
 
   @Test
